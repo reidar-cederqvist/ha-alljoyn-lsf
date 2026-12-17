@@ -46,19 +46,30 @@ as a custom repository of type "Integration" instead.
 
 ## Getting a lamp onto your wifi
 
-A lamp that has never been set up (or has lost its network) opens its own
-access point named `AJ_…`. The original onboarding apps are gone;
-`tools/ajrouter.py` can do it instead. See [docs/protocol.md](docs/protocol.md)
-for the details. In short, with an Android phone joined to the lamp's access
-point and connected over adb:
+A lamp that has never been set up (or can no longer reach its network) opens
+its own access point named `AJ_…`. The original onboarding apps are gone;
+`tools/onboard.py` does the job instead:
 
-```
-printf '%s\n%s\n' 'MyNetwork' 'my wifi passphrase' > wifi.conf
-python3 tools/ajrouter.py 300 login onboard
-```
+1. Join the lamp's access point with a laptop (it has no internet, tell the
+   laptop to stay connected anyway).
+2. Allow incoming UDP 9956 and TCP 9955 in the laptop's firewall.
+3. Run `python3 tools/onboard.py`. It waits for the lamp, logs in, lists the
+   networks the lamp can see and asks for the network name and passphrase.
 
-The tool needs the `cryptography` package and `adb`. The integration needs
-neither.
+After the lamp has joined the new network, power-cycle it. On the tested lamp
+the light stopped following commands after a network change (it accepted and
+reported them, but did not apply them) until it was switched off and on.
+
+The same script works from any computer on the lamp's current network, for
+example to move a lamp to a new wifi before the old one goes away. Disable the
+Home Assistant integration first, since the lamp only talks to one routing
+node. `--dry-run` logs in and lists networks without changing anything.
+
+The tools need the `cryptography` package. The integration does not.
+
+`tools/ajrouter.py` is the lower-level exploration script (it can also relay
+through an Android phone over adb); see [docs/protocol.md](docs/protocol.md)
+for the protocol itself.
 
 ## Security notes
 

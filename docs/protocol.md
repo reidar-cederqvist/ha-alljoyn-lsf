@@ -130,5 +130,9 @@ After login, on `/Onboarding`:
 - `Connect()`: no reply; the lamp drops its access point and joins.
 - `Offboard()` forgets the network.
 
+After `Connect()` moved the tested lamp between networks without a restart,
+`TransitionLampState` still returned 0 and the properties showed the new
+values, but the light itself did not change until the lamp was power-cycled.
+
 Wifi credentials and brightness survive a power cycle on the tested lamp;
 colour temperature does not appear to.
